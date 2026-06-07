@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Database — contains real patient data
+mira_patients.db
+
+# Large data files
+diabetes_prediction_dataset.csv
+X_train.csv
+X_test.csv
+y_train.csv
+y_test.csv
+
+# Environment
+.env
+venv/
+env/
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+mira_model.pkl
+mira_scaler.pkl

@@ -1,0 +1,16 @@
+feature
+gender
+age
+hypertension
+heart_disease
+smoking_history
+bmi
+HbA1c_level
+blood_glucose_level
+glucose_risk
+hba1c_risk
+combined_risk_score
+bmi_risk
+age_category
+comorbidity_score
+age_bmi_interaction

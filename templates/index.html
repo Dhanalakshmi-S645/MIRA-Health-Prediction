@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIRA — Medical Intelligence Robotic Automation</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f0faf8;
+            color: #1a1a2e;
+        }
+
+        /* navbar */
+        .navbar {
+            background: linear-gradient(135deg, #0a4f6e, #0d7a8a);
+            padding: 15px 30px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+        }
+
+        .navbar-brand {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: white !important;
+            letter-spacing: 2px;
+        }
+
+        .navbar-subtitle {
+            color: #a8f0e0;
+            font-size: 0.75em;
+            letter-spacing: 3px;
+        }
+
+        /* hero */
+        .hero {
+            background: linear-gradient(135deg, #0a4f6e 0%, #0d7a8a 50%, #12a87a 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-size: 2.5em;
+            font-weight: 800;
+            letter-spacing: 4px;
+        }
+
+        .hero p {
+            color: #a8f0e0;
+            font-size: 1em;
+            margin-top: 5px;
+        }
+
+        /* cards */
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #0a4f6e, #0d7a8a);
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            padding: 15px 20px;
+            font-weight: 600;
+        }
+
+        /* form */
+        .form-control {
+            border: 1px solid #b2dfdb;
+            border-radius: 8px;
+            padding: 10px 15px;
+        }
+
+        .form-control:focus {
+            border-color: #0d7a8a;
+            box-shadow: 0 0 0 3px rgba(13,122,138,0.15);
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #0a4f6e;
+            font-size: 0.9em;
+        }
+
+        /* buttons */
+        .btn-mira {
+            background: linear-gradient(135deg, #0d7a8a, #12a87a);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 25px;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .btn-mira:hover {
+            background: linear-gradient(135deg, #0a4f6e, #0d7a8a);
+            color: white;
+        }
+
+        /* prediction badges */
+        .badge-diabetic {
+            background-color: #e74c3c;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .badge-safe {
+            background-color: #2ecc71;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        /* table */
+        .table thead th {
+            background-color: #0d7a8a;
+            color: white;
+            font-weight: 500;
+            font-size: 0.85em;
+            border: none;
+        }
+
+        .table tbody tr:hover {
+            background-color: #e8f8f5;
+        }
+
+        .table td {
+            font-size: 0.85em;
+            vertical-align: middle;
+        }
+
+        /* result box */
+        .result-box {
+            background: linear-gradient(135deg, #e8f8f5, #d1f2eb);
+            border-left: 5px solid #12a87a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-box.diabetic {
+            background: linear-gradient(135deg, #fde8e8, #fcd1d1);
+            border-left: 5px solid #e74c3c;
+        }
+
+        /* modal */
+        .modal-header {
+            background: linear-gradient(135deg, #0a4f6e, #0d7a8a);
+            color: white;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .modal-header .btn-close {
+            filter: invert(1);
+        }
+
+        /* loading spinner */
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        /* remarks cell */
+        .remarks-cell {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+            color: #0d7a8a;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <div>
+                <span class="navbar-brand">
+                    <i class="fas fa-heartbeat me-2"></i>MIRA
+                </span>
+                <div class="navbar-subtitle">
+                    MEDICAL INTELLIGENCE ROBOTIC AUTOMATION
+                </div>
+            </div>
+            <div class="ms-auto text-end">
+                <span style="color:#a8f0e0; font-size:0.85em;">
+                    <i class="fas fa-shield-alt me-1"></i>
+                    AI-Powered Health Prediction Platform
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- hero -->
+    <div class="hero">
+        <h1><i class="fas fa-brain me-3"></i>MIRA</h1>
+        <p>Medical Intelligence Robotic Automation</p>
+        <p style="font-size:0.85em; color:#d4f5ee; margin-top:5px;">
+            Predict diabetes risk using Machine Learning and generate AI-powered health insights
+        </p>
+    </div>
+
+    <!-- main container -->
+    <div class="container-fluid px-4">
+        <div class="row">
+
+            <!-- left column — patient form -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-user-plus me-2"></i>Add New Patient
+                    </div>
+                    <div class="card-body p-4">
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control"
+                                   id="full_name"
+                                   placeholder="Enter patient full name">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="dob">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control"
+                                   id="email"
+                                   placeholder="Enter email address">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Glucose Level (mg/dL)</label>
+                            <input type="number" class="form-control"
+                                   id="glucose"
+                                   placeholder="e.g. 120"
+                                   step="0.1" min="0">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">HbA1c / Haemoglobin (%)</label>
+                            <input type="number" class="form-control"
+                                   id="haemoglobin"
+                                   placeholder="e.g. 6.1"
+                                   step="0.1" min="0">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">BMI / Cholesterol</label>
+                            <input type="number" class="form-control"
+                                   id="cholesterol"
+                                   placeholder="e.g. 27.5"
+                                   step="0.1" min="0">
+                        </div>
+
+                        <button class="btn btn-mira mt-2" onclick="addPatient()" id="add_btn">
+                            <i class="fas fa-flask me-2"></i>Predict and Save
+                        </button>
+
+                        <!-- result box -->
+                        <div class="result-box" id="result_box">
+                            <h6 style="color:#0a4f6e; font-weight:700; margin-bottom:8px;">
+                                <i class="fas fa-chart-line me-2"></i>Prediction Result
+                            </h6>
+                            <p id="result_prediction" class="mb-2"></p>
+                            <hr style="border-color:#b2dfdb;">
+                            <h6 style="color:#0a4f6e; font-weight:700; margin-bottom:8px;">
+                                <i class="fas fa-robot me-2"></i>AI Health Remarks
+                            </h6>
+                            <p id="result_remarks" style="font-size:0.9em; color:#333; margin:0;"></p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- right column — patients table -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="fas fa-table me-2"></i>Patient Records
+                        </span>
+                        <button class="btn btn-sm btn-light" onclick="loadPatients()">
+                            <i class="fas fa-sync me-1"></i>Refresh
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>DOB</th>
+                                        <th>Glucose</th>
+                                        <th>HbA1c</th>
+                                        <th>BMI</th>
+                                        <th>Prediction</th>
+                                        <th>Remarks</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patients_table">
+                                    <tr>
+                                        <td colspan="9" class="text-center text-muted py-4">
+                                            No patients yet. Add one to get started.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- edit modal -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="border-radius:12px;">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit me-2"></i>Edit Patient Record
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="edit_id">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="edit_full_name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="edit_dob">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="edit_email">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Glucose Level (mg/dL)</label>
+                            <input type="number" class="form-control" id="edit_glucose" step="0.1">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">HbA1c / Haemoglobin (%)</label>
+                            <input type="number" class="form-control" id="edit_haemoglobin" step="0.1">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">BMI / Cholesterol</label>
+                            <input type="number" class="form-control" id="edit_cholesterol" step="0.1">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-mira w-auto" onclick="updatePatient()">
+                        <i class="fas fa-save me-2"></i>Update and Re-predict
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- remarks modal -->
+    <div class="modal fade" id="remarksModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content" style="border-radius:12px;">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-robot me-2"></i>AI Health Remarks
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p id="full_remarks" style="color:#333; line-height:1.7;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        // load patients when page opens
+        window.onload = function() {
+            loadPatients();
+        };
+
+        // validate form inputs before submitting
+        function validateForm(name, dob, email, glucose, haemoglobin, cholesterol) {
+            if (!name || !dob || !email || !glucose || !haemoglobin || !cholesterol) {
+                alert('Please fill in all fields');
+                return false;
+            }
+
+            // email format check
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('Please enter a valid email address');
+                return false;
+            }
+
+            // dob cannot be in the future
+            const today = new Date();
+            const dobDate = new Date(dob);
+            if (dobDate >= today) {
+                alert('Date of birth cannot be today or a future date');
+                return false;
+            }
+
+            // blood values must be positive numbers
+            if (glucose <= 0 || haemoglobin <= 0 || cholesterol <= 0) {
+                alert('Blood test values must be positive numbers');
+                return false;
+            }
+
+            return true;
+        }
+
+        // add new patient
+        async function addPatient() {
+            const name        = document.getElementById('full_name').value.trim();
+            const dob         = document.getElementById('dob').value;
+            const email       = document.getElementById('email').value.trim();
+            const glucose     = parseFloat(document.getElementById('glucose').value);
+            const haemoglobin = parseFloat(document.getElementById('haemoglobin').value);
+            const cholesterol = parseFloat(document.getElementById('cholesterol').value);
+
+            if (!validateForm(name, dob, email, glucose, haemoglobin, cholesterol)) return;
+
+            // show loading state
+            const btn = document.getElementById('add_btn');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Predicting...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/patients', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name   : name,
+                        dob         : dob,
+                        email       : email,
+                        glucose     : glucose,
+                        haemoglobin : haemoglobin,
+                        cholesterol : cholesterol
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // show result box
+                    const resultBox = document.getElementById('result_box');
+                    const isDiabetic = data.prediction === 'Diabetic';
+
+                    resultBox.className = 'result-box' + (isDiabetic ? ' diabetic' : '');
+                    resultBox.style.display = 'block';
+
+                    document.getElementById('result_prediction').innerHTML =
+                        `<span class="${isDiabetic ? 'badge-diabetic' : 'badge-safe'}">
+                            ${data.prediction}
+                         </span>`;
+
+                    document.getElementById('result_remarks').textContent = data.remarks;
+
+                    // clear form
+                    document.getElementById('full_name').value   = '';
+                    document.getElementById('dob').value         = '';
+                    document.getElementById('email').value       = '';
+                    document.getElementById('glucose').value     = '';
+                    document.getElementById('haemoglobin').value = '';
+                    document.getElementById('cholesterol').value = '';
+
+                    // reload table
+                    loadPatients();
+
+                } else {
+                    alert('Error: ' + data.error);
+                }
+
+            } catch (error) {
+                alert('Connection error. Make sure Flask is running.');
+            }
+
+            // restore button
+            btn.innerHTML = '<i class="fas fa-flask me-2"></i>Predict and Save';
+            btn.disabled = false;
+        }
+
+        // load all patients into table
+        async function loadPatients() {
+            try {
+                const response = await fetch('/api/patients');
+                const patients = await response.json();
+                const tbody    = document.getElementById('patients_table');
+
+                if (patients.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">
+                                No patients yet. Add one to get started.
+                            </td>
+                        </tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = patients.map(p => `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td><strong>${p.full_name}</strong></td>
+                        <td>${p.dob}</td>
+                        <td>${p.glucose}</td>
+                        <td>${p.haemoglobin}</td>
+                        <td>${p.cholesterol}</td>
+                        <td>
+                            <span class="${p.prediction === 'Diabetic' ? 'badge-diabetic' : 'badge-safe'}">
+                                ${p.prediction}
+                            </span>
+                        </td>
+                        <td class="remarks-cell" onclick="showRemarks('${p.remarks.replace(/'/g, "\\'")}')">
+                            ${p.remarks.substring(0, 40)}...
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1"
+                                    onclick="openEditModal(${p.id}, '${p.full_name}',
+                                    '${p.dob}', '${p.email}',
+                                    ${p.glucose}, ${p.haemoglobin}, ${p.cholesterol})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    onclick="deletePatient(${p.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading patients:', error);
+            }
+        }
+
+        // show full remarks in modal
+        function showRemarks(remarks) {
+            document.getElementById('full_remarks').textContent = remarks;
+            new bootstrap.Modal(document.getElementById('remarksModal')).show();
+        }
+
+        // open edit modal with patient data
+        function openEditModal(id, name, dob, email, glucose, haemoglobin, cholesterol) {
+            document.getElementById('edit_id').value          = id;
+            document.getElementById('edit_full_name').value   = name;
+            document.getElementById('edit_dob').value         = dob;
+            document.getElementById('edit_email').value       = email;
+            document.getElementById('edit_glucose').value     = glucose;
+            document.getElementById('edit_haemoglobin').value = haemoglobin;
+            document.getElementById('edit_cholesterol').value = cholesterol;
+            new bootstrap.Modal(document.getElementById('editModal')).show();
+        }
+
+        // update patient record
+        async function updatePatient() {
+            const id          = document.getElementById('edit_id').value;
+            const name        = document.getElementById('edit_full_name').value.trim();
+            const dob         = document.getElementById('edit_dob').value;
+            const email       = document.getElementById('edit_email').value.trim();
+            const glucose     = parseFloat(document.getElementById('edit_glucose').value);
+            const haemoglobin = parseFloat(document.getElementById('edit_haemoglobin').value);
+            const cholesterol = parseFloat(document.getElementById('edit_cholesterol').value);
+
+            if (!validateForm(name, dob, email, glucose, haemoglobin, cholesterol)) return;
+
+            try {
+                const response = await fetch(`/api/patients/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name   : name,
+                        dob         : dob,
+                        email       : email,
+                        glucose     : glucose,
+                        haemoglobin : haemoglobin,
+                        cholesterol : cholesterol
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(
+                        document.getElementById('editModal')
+                    ).hide();
+                    loadPatients();
+                    alert('Patient updated successfully. New prediction: ' + data.prediction);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+
+            } catch (error) {
+                alert('Connection error.');
+            }
+        }
+
+        // delete patient
+        async function deletePatient(id) {
+            if (!confirm('Are you sure you want to delete this patient record?')) return;
+
+            try {
+                const response = await fetch(`/api/patients/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    loadPatients();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+
+            } catch (error) {
+                alert('Connection error.');
+            }
+        }
+
+    </script>
+
+</body>
+</html>
